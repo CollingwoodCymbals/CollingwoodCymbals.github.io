@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<title>SVG Viewer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --bar:#111; --fg:#fff; --muted:#9a9a9a; --accent:#fff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#111; color:var(--fg);
+    font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  button { font:inherit; color:inherit; background:#262626; border:0; border-radius:10px;
+    padding:10px 14px; min-height:44px; cursor:pointer; }
+  button:active { background:#3a3a3a; }
+  button.primary { background:#fff; color:#111; font-weight:600; }
+  header { position:fixed; left:0; right:0; top:0; z-index:5; background:var(--bar);
+    padding:calc(env(safe-area-inset-top) + 8px) 10px 8px; display:flex; align-items:center; gap:8px; }
+  #name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  #info { color:var(--muted); font-size:13px; font-weight:400; display:block; overflow:hidden; text-overflow:ellipsis; }
+  footer { position:fixed; left:0; right:0; bottom:0; z-index:5; background:var(--bar);
+    padding:8px 10px calc(env(safe-area-inset-bottom) + 8px); display:flex; gap:8px; justify-content:space-between; }
+  footer button { flex:1; padding:10px 2px; font-size:14px; white-space:nowrap; }
+  #stage { position:fixed; inset:0; overflow:hidden; touch-action:none; background:#fff; }
+  #stage.bg-white { background:#fff; }
+  #stage.bg-black { background:#000; }
+  #stage.bg-check { background-color:#fff;
+    background-image:linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%);
+    background-size:24px 24px; background-position:0 0,0 12px,12px -12px,-12px 0; }
+  #pic.inv { filter:invert(1); }
+  #pic { position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none;
+    pointer-events:none; image-rendering:auto; }
+  #empty { position:fixed; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:18px; padding:90px 24px 24px; background:#111; text-align:center; overflow:auto; }
+  #empty h1 { margin:0; font-size:26px; }
+  #empty p { margin:0; color:var(--muted); max-width:340px; }
+  #recent { width:100%; max-width:420px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  #recent button { padding:6px; display:flex; flex-direction:column; gap:6px; align-items:stretch; min-height:0; }
+  #recent img { width:100%; aspect-ratio:1; object-fit:contain; background:#fff; border-radius:6px; }
+  #recent span { min-width:0; font-size:12px; color:#ccc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #recentTitle { color:var(--muted); font-size:14px; margin-top:6px; }
+  #nav { position:fixed; z-index:5; left:50%; transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom) + 74px); display:none; gap:8px; align-items:center;
+    background:rgba(17,17,17,.85); border-radius:12px; padding:4px; }
+  #nav span { padding:0 8px; font-size:14px; }
+  #toast { position:fixed; z-index:9; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 70px);
+    background:#fff; color:#111; padding:10px 16px; border-radius:10px; font-size:15px; display:none; max-width:90vw; text-align:center; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage" class="bg-white"><img id="pic" alt=""></div>
+
+<header>
+  <div id="name">SVG Viewer<span id="info">Open an SVG to start</span></div>
+  <button id="openBtn" class="primary" aria-label="Open a file">Open</button>
+</header>
+
+<div id="empty">
+  <h1>SVG Viewer</h1>
+  <p>Tap <b>Open</b> to pick an SVG, or share one to <b>SVG Viewer</b> from Gmail, Files or Drive.</p>
+  <button id="openBig" class="primary">Open an SVG</button>
+  <div id="recentTitle" class="hidden">Recently opened</div>
+  <div id="recent"></div>
+</div>
+
+<div id="nav"><button id="prev" aria-label="Previous">&#8249;</button><span id="count">1 / 2</span><button id="next" aria-label="Next">&#8250;</button></div>
+
+<footer>
+  <button id="bgBtn">Black</button>
+  <button id="invBtn">Invert</button>
+  <button id="fitBtn">Fit</button>
+  <button id="pngBtn">Save PNG</button>
+  <button id="homeBtn">Recent</button>
+</footer>
+
+<div id="toast"></div>
+<input id="file" type="file" accept=".svg,image/svg+xml,image/*" multiple class="hidden">
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), pic = $('pic'), empty = $('empty');
+  let items = [];          // {name, text|null, blob, url, w, h, info}
+  let cur = -1;
+  let view = { s: 1, x: 0, y: 0 };   // scale and offset in screen px
+  let base = { w: 1, h: 1 };         // drawn size at scale 1 (fit)
+  const BGS = ['white', 'black', 'check'];
+  let bg = 'white';
+
+  function toast(msg, ms = 2200) {
+    const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms);
+  }
+
+  // ---------- background ----------
+  function setBg(b) {
+    bg = b;
+    stage.className = 'bg-' + b;
+    const nextName = { white: 'Black', black: 'Grid', check: 'White' }[b];
+    $('bgBtn').textContent = nextName;
+  }
+  $('bgBtn').onclick = () => setBg(BGS[(BGS.indexOf(bg) + 1) % BGS.length]);
+  setBg(bg);
+  // Invert swaps black and white in the drawing (black lines become white), handy on a black background.
+  let inv = false;
+  function setInv(v) { inv = v; pic.classList.toggle('inv', v);
+    $('invBtn').style.background = v ? '#555' : ''; }
+  $('invBtn').onclick = () => setInv(!inv);
+  setInv(inv);
+
+  // ---------- reading files ----------
+  const UNIT_MM = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6, px: 25.4 / 96, '': 25.4 / 96 };
+  function parseLen(v) {
+    if (!v) return null;
+    const m = String(v).trim().match(/^([0-9.]+)\s*(mm|cm|in|pt|pc|px)?$/i);
+    if (!m) return null;
+    return { n: parseFloat(m[1]), u: (m[2] || '').toLowerCase() };
+  }
+  function measureSvg(text) {
+    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) return null;
+    let vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const W = parseLen(svg.getAttribute('width')), H = parseLen(svg.getAttribute('height'));
+    let w, h;
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; }
+    else if (W && H) { w = W.n; h = H.n; }
+    else { w = 300; h = 150; }
+    let info = '';
+    if (W && H && W.u !== '%' ) {
+      const mmW = W.n * UNIT_MM[W.u], mmH = H.n * UNIT_MM[H.u];
+      if (W.u === 'px' || W.u === '') info = Math.round(W.n) + ' × ' + Math.round(H.n) + ' px';
+      else info = fmt(mmW) + ' × ' + fmt(mmH) + ' mm';
+      if (!(vb.length === 4 && vb[2] > 0)) { w = W.n; h = H.n; }
+    } else if (vb.length === 4) info = 'No set size (' + Math.round(w) + ' × ' + Math.round(h) + ')';
+    return { w, h, info, hasSize: !!(W && H) };
+  }
+  const fmt = (n) => (Math.round(n * 10) / 10).toString();
+
+  async function loadBlob(blob, name) {
+    name = name || 'file.svg';
+    let text = null;
+    const head = await blob.slice(0, 4000).text().catch(() => '');
+    const looksSvg = /<svg[\s>]/i.test(head) || /\.svg$/i.test(name) || blob.type === 'image/svg+xml';
+    let item = { name, blob, text: null, w: 0, h: 0, info: '' };
+    if (looksSvg) {
+      text = await blob.text();
+      const m = measureSvg(text);
+      if (!m) throw new Error('That file isn\u2019t a readable SVG.');
+      item.text = text; item.w = m.w; item.h = m.h; item.info = m.info;
+      item.blob = new Blob([text], { type: 'image/svg+xml' });
+    } else if (blob.type.startsWith('image/')) {
+      const bmp = await createImageBitmap(blob);
+      item.w = bmp.width; item.h = bmp.height; item.info = bmp.width + ' × ' + bmp.height + ' px';
+    } else {
+      throw new Error('That file isn\u2019t an SVG.');
+    }
+    item.url = URL.createObjectURL(item.blob);
+    return item;
+  }
+
+  async function openFiles(list) {
+    const out = [];
+    for (const f of list) {
+      try { out.push(await loadBlob(f, f.name)); }
+      catch (e) { toast(e.message || 'Could not open that file.'); }
+    }
+    if (!out.length) return;
+    items = out; show(0);
+    for (const it of out) saveRecent(it);
+  }
+
+  // ---------- showing ----------
+  function show(i) {
+    cur = i; const it = items[i];
+    empty.classList.add('hidden');
+    $('name').firstChild.textContent = it.name;
+    $('info').textContent = it.info || '';
+    pic.onload = () => fit();
+    pic.src = it.url;
+    $('nav').style.display = items.length > 1 ? 'flex' : 'none';
+    $('count').textContent = (i + 1) + ' / ' + items.length;
+  }
+  $('prev').onclick = () => show((cur - 1 + items.length) % items.length);
+  $('next').onclick = () => show((cur + 1) % items.length);
+
+  function area() {
+    const top = document.querySelector('header').offsetHeight, bot = document.querySelector('footer').offsetHeight;
+    return { x: 0, y: top, w: innerWidth, h: innerHeight - top - bot };
+  }
+  function fit() {
+    const it = items[cur]; if (!it) return;
+    const a = area(), pad = 16;
+    const k = Math.min((a.w - pad * 2) / it.w, (a.h - pad * 2) / it.h);
+    base = { w: it.w * k, h: it.h * k };
+    view = { s: 1, x: a.x + (a.w - base.w) / 2, y: a.y + (a.h - base.h) / 2 };
+    draw();
+  }
+  let drawQueued = false;
+  function draw() {
+    if (drawQueued) return; drawQueued = true;
+    requestAnimationFrame(() => {
+      drawQueued = false;
+      // Size the image itself (not a CSS scale) so the SVG redraws sharp at every zoom.
+      pic.style.width = (base.w * view.s) + 'px';
+      pic.style.height = (base.h * view.s) + 'px';
+      pic.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px)';
+    });
+  }
+  const MAXS = 60, MINS = 0.2;
+  function zoomAt(px, py, factor) {
+    const s = Math.min(MAXS, Math.max(MINS, view.s * factor));
+    const f = s / view.s;
+    view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.s = s;
+    draw();
+  }
+  $('fitBtn').onclick = fit;
+  addEventListener('resize', () => { if (cur >= 0) fit(); });
+
+  // ---------- gestures: pinch, drag, double tap, mouse wheel ----------
+  const pts = new Map();
+  let last = null, lastTap = 0, moved = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    stage.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    last = snapshot(); moved = 0;
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const now = snapshot();
+    if (last && now.n === last.n) {
+      view.x += now.cx - last.cx; view.y += now.cy - last.cy;
+      moved += Math.abs(now.cx - last.cx) + Math.abs(now.cy - last.cy);
+      if (now.n >= 2 && last.d > 0) zoomAt(now.cx, now.cy, now.d / last.d); else draw();
+    }
+    last = now;
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size === 0 && moved < 10 && e.type === 'pointerup') {
+      const t = Date.now();
+      if (t - lastTap < 300) { view.s > 1.5 ? fit() : zoomAt(e.clientX, e.clientY, 3); lastTap = 0; }
+      else lastTap = t;
+    }
+    last = snapshot();
+  };
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+  function snapshot() {
+    const p = [...pts.values()];
+    if (!p.length) return null;
+    const cx = p.reduce((a, b) => a + b.x, 0) / p.length, cy = p.reduce((a, b) => a + b.y, 0) / p.length;
+    const d = p.length >= 2 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
+    return { n: p.length, cx, cy, d };
+  }
+  stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+
+  // ---------- open / share-in / launch ----------
+  const input = $('file');
+  $('openBtn').onclick = $('openBig').onclick = () => input.click();
+  input.onchange = () => { if (input.files.length) openFiles([...input.files]); input.value = ''; };
+
+  async function readShared() {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('shared')) return false;
+    history.replaceState(null, '', location.pathname);
+    if (q.get('error')) { toast('Could not read the shared file.'); return false; }
+    const cache = await caches.open('svg-viewer-shared');
+    const keys = await cache.keys();
+    const files = [];
+    for (const k of keys) {
+      const r = await cache.match(k);
+      const name = decodeURIComponent(r.headers.get('X-File-Name') || 'shared.svg');
+      const b = await r.blob();
+      files.push(new File([b], name, { type: r.headers.get('Content-Type') || b.type }));
+      await cache.delete(k);
+    }
+    if (!files.length) { toast('Nothing came through. Try sharing the file again.'); return false; }
+    await openFiles(files);
+    return true;
+  }
+  if ('launchQueue' in window) {
+    launchQueue.setConsumer(async (p) => {
+      if (!p.files || !p.files.length) return;
+      const fs = []; for (const h of p.files) fs.push(await h.getFile());
+      openFiles(fs);
+    });
+  }
+  // Drag and drop on a computer
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) openFiles([...e.dataTransfer.files]); });
+
+  // ---------- recent files (kept on this phone only) ----------
+  const DB = new Promise((res, rej) => {
+    const r = indexedDB.open('svg-viewer', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('recent', { keyPath: 'name' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  async function saveRecent(it) {
+    try {
+      const db = await DB;
+      const tx = db.transaction('recent', 'readwrite'), st = tx.objectStore('recent');
+      st.put({ name: it.name, blob: it.blob, type: it.blob.type, at: Date.now() });
+      tx.oncomplete = trimRecent;
+    } catch (e) {}
+  }
+  async function allRecent() {
+    try {
+      const db = await DB;
+      return await new Promise((res) => {
+        const r = db.transaction('recent').objectStore('recent').getAll();
+        r.onsuccess = () => res(r.result.sort((a, b) => b.at - a.at)); r.onerror = () => res([]);
+      });
+    } catch (e) { return []; }
+  }
+  async function trimRecent() {
+    const all = await allRecent(); if (all.length <= 12) return;
+    const db = await DB; const st = db.transaction('recent', 'readwrite').objectStore('recent');
+    for (const r of all.slice(12)) st.delete(r.name);
+  }
+  async function showRecent() {
+    const all = await allRecent(), box = $('recent');
+    box.innerHTML = '';
+    $('recentTitle').classList.toggle('hidden', !all.length);
+    for (const r of all) {
+      const b = document.createElement('button');
+      const im = document.createElement('img'); im.src = URL.createObjectURL(r.blob); im.alt = '';
+      const sp = document.createElement('span'); sp.textContent = r.name;
+      b.append(im, sp);
+      b.onclick = () => openFiles([new File([r.blob], r.name, { type: r.type })]);
+      box.append(b);
+    }
+  }
+  $('homeBtn').onclick = () => { empty.classList.remove('hidden'); $('name').firstChild.textContent = 'SVG Viewer';
+    $('info').textContent = 'Open an SVG to start'; $('nav').style.display = 'none'; showRecent(); };
+
+  // ---------- save as PNG ----------
+  $('pngBtn').onclick = async () => {
+    const it = items[cur]; if (!it) { toast('Open an SVG first.'); return; }
+    try {
+      const LONG = 3000;
+      const k = LONG / Math.max(it.w, it.h);
+      const W = Math.round(it.w * k), H = Math.round(it.h * k);
+      let src = it.url;
+      if (it.text) {
+        // Give the SVG an exact pixel size so it draws sharp at full resolution.
+        const doc = new DOMParser().parseFromString(it.text, 'image/svg+xml');
+        const svg = doc.documentElement;
+        if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 ' + it.w + ' ' + it.h);
+        svg.setAttribute('width', W); svg.setAttribute('height', H);
+        src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)], { type: 'image/svg+xml' }));
+      }
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      if (bg !== 'check') { g.fillStyle = bg === 'black' ? '#000' : '#fff'; g.fillRect(0, 0, W, H); }
+      if (inv) g.filter = 'invert(1)';
+      g.drawImage(img, 0, 0, W, H);
+      g.filter = 'none';
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const name = it.name.replace(/\.[a-z0-9]+$/i, '') + (inv ? '-inverted' : '') + (bg === 'black' ? '-on-black' : bg === 'check' ? '-transparent' : '') + '.png';
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      toast('Saved to Downloads: ' + name, 3500);
+    } catch (e) { toast('Could not make the PNG.'); }
+  };
+
+  // ---------- start ----------
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' });
+  readShared().then((got) => { if (!got && cur < 0) showRecent(); });
+})();
+</script>
+</body>
+</html>
