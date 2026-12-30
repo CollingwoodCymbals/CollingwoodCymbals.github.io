@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does ChatGPT recommend your business? Free check | Dave Collingwood</title>
+<meta name="description" content="Free check: I ask ChatGPT, Google's AI, Gemini and Perplexity what your customers ask, and tell you who they recommend. Report within 24 hours. Bristol, UK.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2120;--body:#4a5250;--line:#dcdfdc;--bg:#f3f4f2;--dark:#27302e;--btn:#8d5e2e;--btnh:#744d26}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:18px;line-height:1.6;color:var(--body);background:var(--bg)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;color:var(--ink);line-height:1.2;margin:0 0 .5em}
+h1{font-size:48px}
+h2{font-size:32px}
+h3{font-size:20px;margin-bottom:.35em}
+p{margin:0 0 1em}
+a{color:var(--btn)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{background:var(--dark);color:#fff}
+header.top .bar{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:16px}
+header.top .name{font-weight:700;letter-spacing:.2px}
+header.top a{color:#fff;text-decoration:none;font-weight:600}
+.hero{background:var(--dark);color:#d9dedc;padding:40px 0 64px}
+.hero h1{color:#fff;max-width:640px}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+.hero p.lead{font-size:20px;max-width:560px}
+.hero ul{padding-left:20px;margin:0 0 1em}
+.hero li{margin-bottom:6px}
+.card{background:#fff;border-radius:6px;padding:28px;color:var(--body);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card h2{font-size:26px}
+label{display:block;font-weight:600;color:var(--ink);font-size:16px;margin:14px 0 4px}
+label span{font-weight:400;color:#6b7370}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid #c5cac7;border-radius:3px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--btn);outline-offset:1px;border-color:var(--btn)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-block;background:var(--btn);color:#fff;border:0;border-radius:3px;padding:13px 22px;font:inherit;font-weight:700;font-size:18px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--btnh)}
+.card .btn{width:100%;margin-top:20px}
+.small{font-size:15px;color:#6b7370}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{display:none;padding:14px 16px;border-radius:3px;margin-top:16px;font-size:16px}
+.msg.ok{display:block;background:#eaf3ea;color:#22492a;border:1px solid #bcd8c0}
+.msg.err{display:block;background:#fbecea;color:#6b2219;border:1px solid #eac2bc}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step{background:#fff;border:1px solid var(--line);border-radius:6px;padding:26px;display:flex;flex-direction:column}
+.step .num{font-size:14px;font-weight:700;color:var(--btn);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.step .price{font-family:"Source Serif 4",Georgia,serif;font-size:30px;color:var(--ink);font-weight:600;margin:4px 0 12px}
+.step ul{padding-left:20px;margin:0 0 1em}
+.step li{margin-bottom:6px}
+.step .btn{margin-top:auto;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.example{background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px;font-size:16px}
+.example .q{font-weight:700;color:var(--ink)}
+.example table{width:100%;border-collapse:collapse;margin-top:10px}
+.example td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.example td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.yes{color:#22492a}.no{color:#8a2a1e}
+.faq h3{margin-top:22px}
+footer{background:var(--dark);color:#b9c0bd;padding:32px 0;font-size:15px}
+footer a{color:#fff}
+.todo{background:#fff2a8;color:#5a4a00;padding:0 4px;border-radius:2px}
+@media (max-width:860px){
+  h1{font-size:36px}h2{font-size:28px}
+  .hero{padding:24px 0 48px}
+  .hero .grid,.two{grid-template-columns:1fr;gap:32px}
+  .steps{grid-template-columns:1fr}
+  section{padding:48px 0}
+  .card{padding:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <span class="name">Dave Collingwood</span>
+    <a href="#check">Free check</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Does ChatGPT recommend your business?</h1>
+      <p class="lead">More and more people ask ChatGPT and Google's AI which local business to use, instead of scrolling through search results. If the AI names someone else, you never hear about that customer.</p>
+      <p>I'll check what the AI tools say when your customers ask, for free. You get:</p>
+      <ul>
+        <li>The questions I asked, and who was recommended each time</li>
+        <li>What the AI says about your business, and anything it gets wrong</li>
+        <li>The three changes that would help most</li>
+      </ul>
+      <p>The report comes by email within 24 hours, Monday to Friday.</p>
+    </div>
+
+    <div class="card" id="check">
+      <h2>Get your free check</h2>
+      <form id="checkForm" action="https://formsubmit.co/dave@collingwoodcymbals.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="New free AI check request">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+
+        <label for="f-business">Business name</label>
+        <input id="f-business" name="Business name" type="text" required autocomplete="organization">
+
+        <label for="f-website">Website</label>
+        <input id="f-website" name="Website" type="text" required inputmode="url" placeholder="e.g. yourbusiness.co.uk">
+
+        <label for="f-what">What you do and where <span>(e.g. wedding cakes, Leatherhead)</span></label>
+        <input id="f-what" name="What and where" type="text" required>
+
+        <label for="f-email">Your email</label>
+        <input id="f-email" name="email" type="email" required autocomplete="email">
+
+        <label for="f-notes">Anything else? <span>(optional)</span></label>
+        <textarea id="f-notes" name="Notes" placeholder="e.g. the jobs you want more of"></textarea>
+
+        <button class="btn" type="submit" id="checkBtn">Send me my free check</button>
+        <div class="msg" id="checkMsg" role="status" aria-live="polite"></div>
+        <p class="small" style="margin:12px 0 0">I only use your details to send your check. No mailing list.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<main>
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>What the check looks like</h2>
+      <p>I ask ChatGPT, Google's AI Overviews, Gemini and Perplexity the questions your customers would ask, naming your town. AI answers change from one go to the next, so I ask each question more than once.</p>
+      <p>Then I look at why the businesses that get named are getting named: their reviews, the sites the AI quotes, and how clearly their own website says what they do and where.</p>
+    </div>
+    <div class="example" aria-label="Example result">
+      <div class="small">Made-up example: one line of a report</div>
+      <p class="q" style="margin:6px 0 0">"Who makes wedding cakes near Leatherhead?"</p>
+      <table>
+        <tr><td>ChatGPT</td><td class="no">Not named</td></tr>
+        <tr><td>Google AI Overview</td><td class="no">Not named</td></tr>
+        <tr><td>Gemini</td><td class="yes">Named 3rd</td></tr>
+        <tr><td>Perplexity</td><td class="no">Not named</td></tr>
+      </table>
+      <p class="small" style="margin:10px 0 0">Named instead: two other cake makers, both with 40+ Google reviews and a page for each town they cover.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num">Step 1</div>
+        <h3>Free check</h3>
+        <div class="price">Free</div>
+        <p>Who the AI tools recommend when your customers ask, what they say about you, and the three changes that would help most.</p>
+        <a class="btn" href="#check">Get your free check</a>
+      </div>
+      <div class="step">
+        <div class="num">Step 2</div>
+        <h3>The fix</h3>
+        <div class="price"><span class="todo">£PRICE</span></div>
+        <ul>
+          <li>Hidden page code (structured data) so AI reads your name, services, area and prices correctly</li>
+          <li>An llms.txt file: a plain summary of your business for AI tools</li>
+          <li>A questions page that answers what customers ask</li>
+          <li>Your Google Business Profile checked and tidied</li>
+          <li>The directories and review sites the AI quotes in your area, and how to get on them</li>
+          <li>The same questions asked again 4 weeks later, with a before and after</li>
+        </ul>
+        <a class="btn" href="PAY_FIX_LINK">Pay for the fix</a>
+      </div>
+      <div class="step">
+        <div class="num">Step 3 (optional)</div>
+        <h3>Monthly re-check</h3>
+        <div class="price"><span class="todo">£PRICE</span> a month</div>
+        <p>The same questions every month, a one-page report of what changed, and a heads-up if the AI starts getting your details wrong. Cancel any time.</p>
+        <a class="btn" href="PAY_MONTHLY_LINK">Start the monthly re-check</a>
+      </div>
+    </div>
+    <p class="small" style="margin-top:20px">I work with your website as it is: Wix, Squarespace, WordPress, Shopify, Webflow and others. If you'd rather not give me access, I send you the exact changes to make.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>Who I am</h2>
+      <p>I'm Dave Collingwood. I run my own small business in Bristol, making cymbals by hand and teaching people to make their own.</p>
+      <p>I did this work on my own websites first. Ask ChatGPT for a cymbal making workshop in the UK and it names mine first.</p>
+    </div>
+    <div class="faq">
+      <h2>Questions</h2>
+      <h3>Can you get me to number one in ChatGPT?</h3>
+      <p>No one can promise that. AI answers change from day to day. What I can do is fix the things that stop the AI naming you, and show you the before and after.</p>
+      <h3>Is the free check really free?</h3>
+      <p>Yes. There's no card and nothing to sign up to. If you want the fix after reading it, it's there.</p>
+      <h3>How long does the fix take?</h3>
+      <p>Most of it is done within a week of getting access to your site. The AI tools can take a few weeks to catch up, which is why I re-test at 4 weeks.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Dave Collingwood, Bristol, UK. Sole trader. <a href="#check">Get your free check</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var form=document.getElementById('checkForm'),btn=document.getElementById('checkBtn'),msg=document.getElementById('checkMsg');
+  function show(t,ok){msg.className='msg '+(ok?'ok':'err');msg.textContent=t;}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var missing=[].slice.call(form.querySelectorAll('[required]')).filter(function(el){return !el.value.trim();});
+    var email=form.querySelector('#f-email');
+    if(missing.length){show('Please fill in: '+missing.map(function(el){return form.querySelector('label[for="'+el.id+'"]').childNodes[0].textContent.trim();}).join(', ')+'.',false);missing[0].focus();return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){show('Please check your email address.',false);email.focus();return;}
+    btn.disabled=true;btn.textContent='Sending...';
+    var data=new FormData(form);
+    var ajax=form.action.replace('formsubmit.co/','formsubmit.co/ajax/');
+    fetch(ajax,{method:'POST',body:data,headers:{'Accept':'application/json'}})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){
+        if(res.ok&&(res.j.success===true||res.j.success==='true')){
+          form.reset();
+          show('Thanks, that\u2019s come through. Your check will be with you by email within 24 hours, Monday to Friday.',true);
+          btn.textContent='Sent';
+        }else{throw new Error('fail');}
+      })
+      .catch(function(){
+        btn.disabled=false;btn.textContent='Send me my free check';
+        show('Sorry, that didn\u2019t send. Please try again in a minute.',false);
+      });
+  });
+})();
+</script>
+</body>
+</html>
