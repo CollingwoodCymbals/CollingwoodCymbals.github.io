@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Missed You | Is ChatGPT sending your customers elsewhere? Free check</title>
+<link rel="canonical" href="https://aimissedyou.com/">
+<meta property="og:title" content="Is ChatGPT sending your customers to someone else?">
+<meta property="og:description" content="Free check. Results in 24 hours.">
+<meta name="description" content="Free check. We ask ChatGPT and Google's AI what your customers ask and show you who gets recommended. Results in 24 hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffe100;--k:#111;--r:#e10600;--w:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--y);color:var(--k);font-family:Inter,system-ui,sans-serif;font-size:18px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.top{background:var(--k);color:var(--y);text-align:center;font-weight:800;letter-spacing:2px;font-size:14px;padding:10px 20px;text-transform:uppercase}
+h1,.big{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.98;margin:0;letter-spacing:.5px}
+h1{font-size:76px}
+h1 em{font-style:normal;color:var(--r)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:56px 20px 60px}
+.sub{font-size:28px;font-weight:800;margin:22px 0 26px}
+form{display:flex;flex-direction:column;gap:12px;max-width:520px}
+input{font:inherit;font-size:20px;padding:16px 16px;border:4px solid var(--k);border-radius:0;background:var(--w);color:var(--k);width:100%}
+input:focus{outline:4px solid var(--r);outline-offset:0}
+.btn{display:block;width:100%;background:var(--r);color:var(--w);border:4px solid var(--k);font-family:Anton,Impact,sans-serif;font-size:30px;letter-spacing:1px;text-transform:uppercase;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;box-shadow:6px 6px 0 var(--k);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 var(--k)}
+.btn:disabled{opacity:.7;cursor:default}
+.nocatch{font-weight:800;font-size:16px;margin:4px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{display:none;font-weight:800;padding:14px 16px;border:4px solid var(--k);font-size:18px}
+.msg.ok{display:block;background:var(--k);color:var(--y)}
+.msg.err{display:block;background:var(--w);color:var(--r)}
+/* chat mock */
+.chat{background:var(--w);border:4px solid var(--k);box-shadow:10px 10px 0 var(--k);padding:22px;position:relative;font-size:17px;transform:rotate(1.5deg)}
+.bubble{border-radius:16px;padding:12px 16px;margin-bottom:12px;max-width:92%}
+.you{background:#ececec;margin-left:auto;font-weight:600}
+.ai{background:#f6f6f6;border:1px solid #ddd}
+.ai ol{margin:6px 0 0;padding-left:22px}
+.ai li{margin:4px 0}
+.blur{filter:blur(4px);user-select:none}
+.stamp{position:absolute;right:-14px;bottom:-22px;background:var(--r);color:var(--w);font-family:Anton,Impact,sans-serif;font-size:34px;text-transform:uppercase;padding:8px 16px;border:4px solid var(--k);transform:rotate(-8deg);line-height:1}
+.label{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#666;margin-bottom:10px}
+/* steps */
+.band{background:var(--k);color:var(--w);padding:56px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{border:4px solid var(--y);padding:24px}
+.step .n{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--y)}
+.step .big{font-size:44px;color:var(--w);margin:4px 0 6px}
+.step .price{font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--y);margin-bottom:8px}
+.step p{margin:0;color:#ddd;font-size:17px}
+.todo{background:var(--r);color:var(--w);padding:0 6px}
+.end{text-align:center;padding:60px 20px 64px}
+.end .big{font-size:58px;margin-bottom:24px}
+.end .btn{max-width:520px;margin:0 auto}
+footer{background:var(--k);color:#aaa;font-size:13px;text-align:center;padding:18px 20px}
+@media (max-width:900px){
+  .top{font-size:12px;letter-spacing:1px;padding:10px 8px}
+  h1{font-size:54px}
+  .hero{grid-template-columns:1fr;gap:44px;padding:34px 20px 56px}
+  .sub{font-size:23px}
+  .steps{grid-template-columns:1fr}
+  .chat{transform:none;margin-right:10px}.stamp{right:-6px}
+  .end .big{font-size:44px}
+}
+@media (max-width:380px){.top{font-size:10.5px;letter-spacing:.5px}h1{font-size:46px}.btn{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="top">ChatGPT &bull; Google &bull; Copilot &bull; Claude &bull; Perplexity</div>
+
+<div class="wrap hero">
+  <div>
+    <h1>Is ChatGPT sending your customers to <em>someone else?</em></h1>
+    <p class="sub">Find out free. Results in 24 hours.</p>
+    <form id="checkForm" action="https://script.google.com/macros/s/AKfycbzibVE7PT0TO6wWQ8iDh7sqItPTP1rrKj3JnzeG6rH7wGN6JVqaY-ICZQznQERwf8Zhsw/exec" method="POST" novalidate>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input id="f-website" name="website" type="text" inputmode="url" placeholder="Your website" aria-label="Your website" required>
+      <input id="f-email" name="email" type="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required>
+      <button class="btn" type="submit" id="checkBtn">Check my business free</button>
+      <div class="msg" id="checkMsg" role="status" aria-live="polite"></div>
+      <p class="nocatch">No card. No catch.</p>
+    </form>
+  </div>
+
+  <div class="chat" aria-label="Example of an AI answer">
+    <div class="label">What your customers see</div>
+    <div class="bubble you">Who's the best plumber near me?</div>
+    <div class="bubble ai">Here are three I'd recommend:
+      <ol><li><span class="blur">Smith &amp; Sons Plumbing</span></li><li><span class="blur">Bright Heating Ltd</span></li><li><span class="blur">A1 Plumbing Services</span></li></ol>
+    </div>
+    <div class="stamp">You? Not listed</div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap steps">
+    <div class="step"><div class="n">1</div><div class="big">Free check</div><div class="price">£0</div><p>See who the AIs recommend instead of you.</p></div>
+    <div class="step"><div class="n">2</div><div class="big">We fix it</div><div class="price">£295</div><p>Done for you. Re-tested after 4 weeks.</p></div>
+    <div class="step"><div class="n">3</div><div class="big">Stay on top</div><div class="price">£79/month</div><p>Checked every month. Cancel any time.</p></div>
+  </div>
+</div>
+
+<div class="wrap end">
+  <div class="big">Your rivals are already in there.</div>
+  <a class="btn" href="#checkForm" id="endBtn">Check my business free</a>
+</div>
+
+<footer>AI Missed You &bull; Bristol, UK &bull; hello@aimissedyou.com</footer>
+
+<script>
+(function(){
+  var form=document.getElementById('checkForm'),btn=document.getElementById('checkBtn'),msg=document.getElementById('checkMsg');
+  function show(t,ok){msg.className='msg '+(ok?'ok':'err');msg.textContent=t;}
+  document.getElementById('endBtn').addEventListener('click',function(){setTimeout(function(){document.getElementById('f-website').focus();},400);});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var site=form.querySelector('#f-website'),email=form.querySelector('#f-email');
+    if(!site.value.trim()){show('Pop your website in.',false);site.focus();return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){show('Check your email address.',false);email.focus();return;}
+    btn.disabled=true;btn.textContent='Sending...';
+    fetch(form.action,{method:'POST',body:new URLSearchParams(new FormData(form))})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){
+        if(res.ok&&res.j.success===true){form.reset();btn.textContent='Done!';show('Got it. Your results land in your inbox within 24 hours.',true);}
+        else{throw new Error('fail');}
+      })
+      .catch(function(){btn.disabled=false;btn.textContent='Check my business free';show('That didn\u2019t send. Try again in a minute.',false);});
+  });
+})();
+</script>
+</body>
+</html>

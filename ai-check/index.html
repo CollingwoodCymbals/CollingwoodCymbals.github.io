@@ -68,19 +68,15 @@ footer{background:var(--k);color:#aaa;font-size:13px;text-align:center;padding:1
 </style>
 </head>
 <body>
-<div class="top">ChatGPT &bull; Google AI &bull; Gemini &bull; Claude &bull; Perplexity</div>
+<div class="top">ChatGPT &bull; Google &bull; Copilot &bull; Claude &bull; Perplexity</div>
 
 <div class="wrap hero">
   <div>
     <h1>Is ChatGPT sending your customers to <em>someone else?</em></h1>
     <p class="sub">Find out free. Results in 24 hours.</p>
-    <form id="checkForm" action="https://formsubmit.co/dave@collingwoodcymbals.com" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New free AI check request">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_autoresponse" value="Thanks for asking for your free AI check. We're asking ChatGPT, Google AI, Gemini, Claude and Perplexity what your customers ask, and your results will be in your inbox within 24 hours.">
-      <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
-      <input id="f-website" name="Website" type="text" inputmode="url" placeholder="Your website" aria-label="Your website" required>
+    <form id="checkForm" action="FORM_ENDPOINT" method="POST" novalidate>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input id="f-website" name="website" type="text" inputmode="url" placeholder="Your website" aria-label="Your website" required>
       <input id="f-email" name="email" type="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required>
       <button class="btn" type="submit" id="checkBtn">Check my business free</button>
       <div class="msg" id="checkMsg" role="status" aria-live="polite"></div>
@@ -124,10 +120,10 @@ footer{background:var(--k);color:#aaa;font-size:13px;text-align:center;padding:1
     if(!site.value.trim()){show('Pop your website in.',false);site.focus();return;}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){show('Check your email address.',false);email.focus();return;}
     btn.disabled=true;btn.textContent='Sending...';
-    fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
+    fetch(form.action,{method:'POST',body:new URLSearchParams(new FormData(form))})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
       .then(function(res){
-        if(res.ok&&(res.j.success===true||res.j.success==='true')){form.reset();btn.textContent='Done!';show('Got it. Your results land in your inbox within 24 hours.',true);}
+        if(res.ok&&res.j.success===true){form.reset();btn.textContent='Done!';show('Got it. Your results land in your inbox within 24 hours.',true);}
         else{throw new Error('fail');}
       })
       .catch(function(){btn.disabled=false;btn.textContent='Check my business free';show('That didn\u2019t send. Try again in a minute.',false);});
