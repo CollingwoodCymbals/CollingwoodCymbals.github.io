@@ -1,0 +1,37 @@
+// AI Missed You (free AI check) sign-up form backend (Google Apps Script web app).
+// Each sign-up: a row in the sheet, an email to the owner, an instant reply to the business.
+const SHEET_NAME = 'Sign-ups';
+const OWNER_EMAIL = Session.getEffectiveUser().getEmail();
+const FROM_ALIAS = 'hello@aimissedyou.com'; // used once it's set up as a Send-mail-as address in Gmail
+
+function doPost(e) {
+  const p = (e && e.parameter) || {};
+  if (p.botcheck) return json({ success: true }); // honeypot: bots fill hidden field
+  const website = String(p.website || '').trim().slice(0, 300);
+  const email = String(p.email || '').trim().slice(0, 200);
+  if (!website || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, message: 'Missing website or email' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName(SHEET_NAME);
+    if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(['Received', 'Website', 'Email', 'Report sent', 'Paid fix', 'Monthly']); sh.setFrozenRows(1); }
+    sh.appendRow([new Date(), website, email, '', '', '']);
+  } finally { lock.releaseLock(); }
+
+  GmailApp.sendEmail(OWNER_EMAIL, 'New free AI check: ' + website,
+    'Website: ' + website + '\nEmail: ' + email + '\nReceived: ' + new Date().toString() + '\n\nReport due within 24 hours.');
+
+  const opts = { name: 'AI Missed You' };
+  if (GmailApp.getAliases().indexOf(FROM_ALIAS) >= 0) { opts.from = FROM_ALIAS; opts.replyTo = FROM_ALIAS; }
+  GmailApp.sendEmail(email, 'Your free AI check is under way',
+    'Thanks for asking for your free AI check for ' + website + '.\n\n' +
+    'We\'re asking ChatGPT, Google AI, Gemini, Copilot, Claude and Perplexity the questions your customers ask, ' +
+    'and we\'ll show you who they recommend.\n\nYour results will be in your inbox within 24 hours.\n\nAI Missed You\nhttps://aimissedyou.com', opts);
+  return json({ success: true });
+}
+
+function doGet() { return json({ ok: true }); }
+
+function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
